@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { signIn, signOut, useSession } from 'next-auth/react';
+import { signIn, signOut, useSession, getSession } from 'next-auth/react';
 import { clientApi } from '@/lib/api';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
@@ -22,9 +22,15 @@ export function useLogin() {
       if (result?.error) throw new Error('Invalid credentials');
       return result;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success('Logged in successfully');
-      router.push('/');
+      const session = await getSession();
+      const role = session?.user?.role;
+      if (role === 'admin' || role === 'super_admin') {
+        router.push('/admin/dashboard');
+      } else {
+        router.push('/');
+      }
       router.refresh();
     },
     onError: () => toast.error('Invalid email or password'),
