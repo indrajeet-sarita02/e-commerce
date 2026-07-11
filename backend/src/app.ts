@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import path from 'path';
+import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { swaggerDoc } from './config/swagger';
@@ -23,11 +24,18 @@ app.use(compression());
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use(generalLimiter);
-
-app.use(express.static(path.join(__dirname, '../public')));
+if (!env.isVercel) {
+  app.use(generalLimiter);
+}
 
 app.disable('x-powered-by');
+
+if (!env.isVercel) {
+  const publicDir = path.join(__dirname, '../public');
+  if (fs.existsSync(publicDir)) {
+    app.use(express.static(publicDir));
+  }
+}
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDoc, {
   customCssUrl: 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.min.css',

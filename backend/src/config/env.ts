@@ -1,10 +1,12 @@
-import dotenv from 'dotenv';
-import path from 'path';
-
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+if (!process.env.VERCEL) {
+  const dotenv = require('dotenv');
+  const path = require('path');
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
+  isVercel: !!process.env.VERCEL,
   port: parseInt(process.env.PORT || '4000', 10),
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   corsOrigins: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'],
@@ -21,6 +23,6 @@ export const env = {
 
   logLevel: process.env.LOG_LEVEL || 'info',
 
-  uploadDir: process.env.UPLOAD_DIR || 'public',
+  uploadDir: process.env.UPLOAD_DIR || '/tmp/uploads',
   maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '5242880', 10),
 };

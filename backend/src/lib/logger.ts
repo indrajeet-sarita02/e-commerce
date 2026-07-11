@@ -3,9 +3,9 @@ import { env } from '../config/env';
 
 const logger = pino({
   level: env.logLevel,
-  transport: env.nodeEnv !== 'production'
-    ? { target: 'pino-pretty' }
-    : undefined,
+  ...(env.nodeEnv !== 'production' && !env.isVercel
+    ? { transport: { target: 'pino-pretty' } }
+    : {}),
 });
 
 export default logger;
