@@ -11,19 +11,22 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboardPage() {
-  const { data: statsData, isLoading: statsLoading } = useQuery({
+  const { data: statsData, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ['admin-dashboard-stats'],
     queryFn: () => clientApi.get('dashboard/stats').json<any>(),
+    retry: false,
   });
 
   const { data: recentOrdersData } = useQuery({
     queryKey: ['admin-dashboard-recent-orders'],
     queryFn: () => clientApi.get('dashboard/recent-orders').json<any>(),
+    retry: false,
   });
 
   const { data: lowStockData } = useQuery({
     queryKey: ['admin-dashboard-low-stock'],
     queryFn: () => clientApi.get('dashboard/low-stock').json<any>(),
+    retry: false,
   });
 
   if (statsLoading) return <PageLoader />;

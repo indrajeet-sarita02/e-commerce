@@ -7,13 +7,14 @@ import { Breadcrumb } from '@/components/shared/Breadcrumb';
 
 export default function AboutPage() {
   const { data, isLoading } = useQuery({
-    queryKey: ['cms', 'about-us'],
-    queryFn: () => clientApi.get('cms/about-us').json<any>(),
+    queryKey: ['cms'],
+    queryFn: () => clientApi.get('cms').json<any>(),
   });
 
   if (isLoading) return <Loader />;
 
-  const page = data?.data;
+  const allPages = data?.data || [];
+  const page = allPages.find((p: any) => p.slug === 'about-us');
 
   return (
     <div className="container mx-auto px-4 py-8">
