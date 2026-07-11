@@ -1,7 +1,7 @@
 import ky from 'ky';
 import { getSession } from 'next-auth/react';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://fast-commerce-nine.vercel.app/api/v1';
 
 export const clientApi = ky.create({
   prefixUrl: API_BASE,

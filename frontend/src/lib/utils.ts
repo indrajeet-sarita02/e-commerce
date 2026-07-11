@@ -42,7 +42,7 @@ export function truncate(str: string, length: number): string {
 export function getImageUrl(url?: string | null): string {
   if (!url) return '/placeholder.svg';
   if (url.startsWith('http')) return url;
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:4000';
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'https://fast-commerce-nine.vercel.app';
   return `${baseUrl}/${url}`;
 }
 
