@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useProduct, useRelatedProducts } from '@/hooks/use-products';
+import { useProductBySlug, useRelatedProducts } from '@/hooks/use-products';
 import { useAddToCart } from '@/hooks/use-cart';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
@@ -15,7 +15,7 @@ import Link from 'next/link';
 export default function ProductDetailPage() {
   const params = useParams();
   const slug = params.slug as string;
-  const { data: productData, isLoading } = useProduct(slug);
+  const { data: productData, isLoading } = useProductBySlug(slug);
   const { data: relatedData } = useRelatedProducts(slug);
   const addToCart = useAddToCart();
 

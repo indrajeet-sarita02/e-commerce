@@ -11,7 +11,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const discountedPrice = formatDiscount(Number(product.price), Number(product.discount));
-  const primaryImage = product.images?.find((i) => i.isPrimary) || product.images?.[0];
+  const primaryImage = product.images?.find((i) => i.isPrimary) || product.images?.[0] || (product as any).primaryImage;
   const hasDiscount = Number(product.discount) > 0;
 
   return (
@@ -65,11 +65,11 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="product_desc p-4 bg-white">
         <div className="product_desc_info">
           <div className="product-review mb-1">
-            {product.brand && (
+            {(product.brand || (product as any).brandName) && (
               <h5 className="manufacturer text-xs text-gray-500 mb-1">
-                <Link href={`/products?brand=${product.brand.slug}`} className="hover:text-yellow-500">
-                  {product.brand.name}
-                </Link>
+                <span className="hover:text-yellow-500">
+                  {(product as any).brandName || product.brand?.name}
+                </span>
               </h5>
             )}
             <div className="rating-box">

@@ -9,7 +9,7 @@ export const env = {
   isVercel: !!process.env.VERCEL,
   port: parseInt(process.env.PORT || '4000', 10),
   apiPrefix: process.env.API_PREFIX || '/api/v1',
-  corsOrigins: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'],
+  corsOrigins: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000', 'https://e-commerce-jet-seven-16.vercel.app'],
 
   databaseUrl: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/ecommerce',
 

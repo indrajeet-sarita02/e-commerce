@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useCategory, useProducts } from '@/hooks/use-products';
+import { useCategoryBySlug, useProducts } from '@/hooks/use-products';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageLoader } from '@/components/shared/Loader';
@@ -11,7 +11,7 @@ import { useState } from 'react';
 export default function CategoryPage() {
   const params = useParams();
   const slug = params.slug as string;
-  const { data: categoryData, isLoading: catLoading } = useCategory(slug);
+  const { data: categoryData, isLoading: catLoading } = useCategoryBySlug(slug);
   const [page, setPage] = useState(1);
   const { data: productsData, isLoading } = useProducts({
     category_id: categoryData?.data?.id,

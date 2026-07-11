@@ -27,19 +27,38 @@ export function useProducts(filters: ProductFilters = {}) {
   });
 }
 
-export function useProduct(slug: string) {
+export function useProduct(slugOrId: string | number) {
   return useQuery({
-    queryKey: ['product', slug],
-    queryFn: () => clientApi.get(`products/${slug}`).json<ApiResponse<Product>>(),
+    queryKey: ['product', slugOrId],
+    queryFn: () =>
+      clientApi.get(`products/${slugOrId}`).json<ApiResponse<Product>>(),
+    enabled: !!slugOrId,
+  });
+}
+
+export function useProductBySlug(slug: string) {
+  return useQuery({
+    queryKey: ['product-by-slug', slug],
+    queryFn: async () => {
+      const listRes = await clientApi
+        .get('products', { searchParams: { limit: 100 } })
+        .json<ApiResponse<Product[]>>();
+      const found = listRes?.data?.find((p: any) => p.slug === slug);
+      if (!found) throw new Error('Product not found');
+      return clientApi.get(`products/${found.id}`).json<ApiResponse<Product>>();
+    },
     enabled: !!slug,
   });
 }
 
-export function useRelatedProducts(slug: string) {
+export function useRelatedProducts(_slug: string) {
   return useQuery({
-    queryKey: ['products', 'related', slug],
-    queryFn: () => clientApi.get(`products/${slug}/related`).json<ApiResponse<Product[]>>(),
-    enabled: !!slug,
+    queryKey: ['products', 'related', _slug],
+    queryFn: () =>
+      clientApi
+        .get('products', { searchParams: { limit: 10 } })
+        .json<ApiResponse<Product[]>>(),
+    enabled: false,
   });
 }
 
@@ -51,10 +70,26 @@ export function useCategories() {
   });
 }
 
-export function useCategory(slug: string) {
+export function useCategory(slugOrId: string | number) {
   return useQuery({
-    queryKey: ['category', slug],
-    queryFn: () => clientApi.get(`categories/${slug}`).json<ApiResponse<Category>>(),
+    queryKey: ['category', slugOrId],
+    queryFn: () =>
+      clientApi.get(`categories/${slugOrId}`).json<ApiResponse<Category>>(),
+    enabled: !!slugOrId,
+  });
+}
+
+export function useCategoryBySlug(slug: string) {
+  return useQuery({
+    queryKey: ['category-by-slug', slug],
+    queryFn: async () => {
+      const listRes = await clientApi
+        .get('categories', { searchParams: { limit: 100 } })
+        .json<ApiResponse<Category[]>>();
+      const found = listRes?.data?.find((c: any) => c.slug === slug);
+      if (!found) throw new Error('Category not found');
+      return clientApi.get(`categories/${found.id}`).json<ApiResponse<Category>>();
+    },
     enabled: !!slug,
   });
 }
