@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
+import { useTranslation } from '@/hooks/use-translation';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -17,6 +18,7 @@ const loginSchema = z.object({
 type LoginInput = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const login = useLogin();
   const {
     register,
@@ -34,31 +36,31 @@ export default function LoginPage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle>Sign In</CardTitle>
-          <CardDescription>Welcome back! Sign in to your account.</CardDescription>
+          <CardTitle>{t.auth.signIn}</CardTitle>
+          <CardDescription>{t.auth.signInToAccount}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
-              label="Email"
+              label={t.auth.email}
               type="email"
               {...register('email')}
               error={errors.email?.message}
             />
             <Input
-              label="Password"
+              label={t.auth.password}
               type="password"
               {...register('password')}
               error={errors.password?.message}
             />
             <Button type="submit" className="w-full" loading={login.isPending}>
-              Sign In
+              {t.auth.signIn}
             </Button>
           </form>
           <p className="text-center text-sm text-gray-500 mt-4">
-            Don&apos;t have an account?{' '}
+            {t.auth.noAccount}{' '}
             <Link href="/register" className="text-primary-600 hover:underline">
-              Create one
+              {t.auth.createAccount}
             </Link>
           </p>
         </CardContent>

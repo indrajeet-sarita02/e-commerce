@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
+import { useTranslation } from '@/hooks/use-translation';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -19,6 +20,7 @@ const registerSchema = z.object({
 type RegisterInput = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const registerMutation = useRegister();
   const {
     register,
@@ -36,42 +38,42 @@ export default function RegisterPage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle>Create Account</CardTitle>
-          <CardDescription>Join us and start shopping today.</CardDescription>
+          <CardTitle>{t.auth.createAccount}</CardTitle>
+          <CardDescription>{t.auth.createYourAccount}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
-              label="Full Name"
+              label={t.auth.name}
               {...register('name')}
               error={errors.name?.message}
             />
             <Input
-              label="Email"
+              label={t.auth.email}
               type="email"
               {...register('email')}
               error={errors.email?.message}
             />
             <Input
-              label="Phone (optional)"
+              label={t.auth.phone || 'Phone (optional)'}
               type="tel"
               {...register('phone')}
               error={errors.phone?.message}
             />
             <Input
-              label="Password"
+              label={t.auth.password}
               type="password"
               {...register('password')}
               error={errors.password?.message}
             />
             <Button type="submit" className="w-full" loading={registerMutation.isPending}>
-              Create Account
+              {t.auth.createAccount}
             </Button>
           </form>
           <p className="text-center text-sm text-gray-500 mt-4">
-            Already have an account?{' '}
+            {t.auth.alreadyHaveAccount}{' '}
             <Link href="/login" className="text-primary-600 hover:underline">
-              Sign in
+              {t.auth.signIn}
             </Link>
           </p>
         </CardContent>

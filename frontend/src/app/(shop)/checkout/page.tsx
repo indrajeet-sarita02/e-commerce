@@ -13,8 +13,10 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function CheckoutPage() {
+  const { t } = useTranslation();
   const { data: session } = useSession();
   const { items } = useCartStore();
   const router = useRouter();
@@ -45,19 +47,19 @@ export default function CheckoutPage() {
         },
       }).json(),
     onSuccess: () => {
-      toast.success('Order placed successfully!');
+      toast.success(t.checkout.orderPlaced);
       router.push('/dashboard/orders');
     },
-    onError: () => toast.error('Failed to place order'),
+    onError: () => toast.error(t.checkout.orderFailed),
   });
 
   if (!session) {
     return (
       <div className="container mx-auto px-4 py-8">
         <EmptyState
-          title="Sign in to checkout"
-          description="Please sign in to proceed with your order."
-          actionLabel="Sign In"
+          title={t.checkout.signInToCheckout}
+          description={t.checkout.signInDesc}
+          actionLabel={t.checkout.signIn}
           actionHref={ROUTES.LOGIN}
         />
       </div>
@@ -68,8 +70,8 @@ export default function CheckoutPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <EmptyState
-          title="Your cart is empty"
-          actionLabel="Start Shopping"
+          title={t.checkout.yourCartIsEmpty}
+          actionLabel={t.checkout.startShopping}
           actionHref={ROUTES.PRODUCTS}
           icon={<ShoppingBag className="h-16 w-16" />}
         />
@@ -82,25 +84,25 @@ export default function CheckoutPage() {
       <div className="bg-gray-100 py-3">
         <div className="container mx-auto px-4">
           <Breadcrumb items={[
-            { label: 'Home', href: '/' },
-            { label: 'Cart', href: '/cart' },
-            { label: 'Checkout' },
+            { label: t.checkout.home, href: '/' },
+            { label: t.cart.title, href: '/cart' },
+            { label: t.checkout.title },
           ]} />
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-8">Checkout</h1>
+        <h1 className="text-2xl font-bold mb-8">{t.checkout.title}</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* Shipping Address */}
             <div className="border border-gray-200 p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">Shipping Address</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">{t.checkout.shippingAddress}</h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.fullName}</label>
                     <input
                       value={address.fullName}
                       onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
@@ -108,7 +110,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.phone}</label>
                     <input
                       value={address.phone}
                       onChange={(e) => setAddress({ ...address, phone: e.target.value })}
@@ -117,7 +119,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Address Line</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.addressLine}</label>
                   <input
                     value={address.line1}
                     onChange={(e) => setAddress({ ...address, line1: e.target.value })}
@@ -126,7 +128,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.city}</label>
                     <input
                       value={address.city}
                       onChange={(e) => setAddress({ ...address, city: e.target.value })}
@@ -134,7 +136,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.state}</label>
                     <input
                       value={address.state}
                       onChange={(e) => setAddress({ ...address, state: e.target.value })}
@@ -142,7 +144,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t.checkout.pincode}</label>
                     <input
                       value={address.pincode}
                       onChange={(e) => setAddress({ ...address, pincode: e.target.value })}
@@ -155,7 +157,7 @@ export default function CheckoutPage() {
 
             {/* Order Items */}
             <div className="border border-gray-200 p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">Order Items</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">{t.checkout.orderItems}</h3>
               <div className="divide-y divide-gray-200">
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
@@ -166,7 +168,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex-1">
                       <p className="font-medium text-sm text-gray-900">{item.product.name}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">Qty: {item.quantity}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{t.checkout.qty}: {item.quantity}</p>
                     </div>
                     <p className="font-semibold text-sm text-gray-900">
                       {formatCurrency(Number(item.product.price) * item.quantity)}
@@ -180,22 +182,22 @@ export default function CheckoutPage() {
           {/* Order Summary */}
           <div>
             <div className="border border-gray-200 p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">Order Summary</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-6 uppercase">{t.checkout.orderSummary}</h3>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm pb-3 border-b border-gray-200">
-                  <span className="text-gray-500">Subtotal</span>
+                  <span className="text-gray-500">{t.checkout.subtotal}</span>
                   <span className="font-semibold text-gray-900">{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm pb-3 border-b border-gray-200">
-                  <span className="text-gray-500">Shipping</span>
-                  <span className="text-gray-500">Free</span>
+                  <span className="text-gray-500">{t.checkout.shipping}</span>
+                  <span className="text-gray-500">{t.checkout.free}</span>
                 </div>
                 <div className="flex justify-between text-sm pb-3 border-b border-gray-200">
-                  <span className="text-gray-500">Payment</span>
-                  <span className="text-gray-900 font-medium">Cash on Delivery</span>
+                  <span className="text-gray-500">{t.checkout.payment}</span>
+                  <span className="text-gray-900 font-medium">{t.checkout.cashOnDelivery}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="font-bold text-gray-900">Total</span>
+                  <span className="font-bold text-gray-900">{t.checkout.total}</span>
                   <span className="font-bold text-lg text-gray-900">{formatCurrency(subtotal)}</span>
                 </div>
               </div>
@@ -204,7 +206,7 @@ export default function CheckoutPage() {
                 disabled={placeOrder.isPending}
                 className="w-full bg-yellow-400 text-gray-900 font-bold py-3 px-6 text-sm uppercase hover:bg-gray-900 hover:text-white transition-colors mt-6 disabled:opacity-50"
               >
-                {placeOrder.isPending ? 'Processing...' : 'Place Order'}
+                {placeOrder.isPending ? t.checkout.processing : t.checkout.placeOrder}
               </button>
             </div>
           </div>

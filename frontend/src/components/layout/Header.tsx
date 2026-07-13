@@ -10,8 +10,11 @@ import { ROUTES } from '@/lib/constants';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { getImageUrl, formatCurrency } from '@/lib/utils';
+import { useTranslation } from '@/hooks/use-translation';
+import { languages, type LanguageCode } from '@/lib/i18n';
 
 export function Header() {
+  const { t, lang, setLanguage } = useTranslation();
   const { toggleMobileMenu, isMobileMenuOpen } = useUIStore();
   const cartItems = useCartStore((s) => s.items);
   const { isAuthenticated, user } = useAuth();
@@ -43,7 +46,7 @@ export function Header() {
             <div className="w-full md:w-1/3 lg:w-1/4">
               <ul className="phone-wrap flex items-center gap-1">
                 <li>
-                  <span className="text-gray-600">Telephone Enquiry:</span>
+                  <span className="text-gray-600">{t.header.telephoneEnquiry}</span>
                   <a href="tel:+123123321345" className="text-gray-800 hover:text-yellow-500 ml-1">(+123) 123 321 345</a>
                 </li>
               </ul>
@@ -53,20 +56,20 @@ export function Header() {
                 {/* Setting */}
                 <li className="relative group">
                   <div className="ht-setting-trigger cursor-pointer flex items-center gap-1 hover:text-yellow-500">
-                    <span>Setting</span>
+                    <span>{t.header.setting}</span>
                     <ChevronDown className="h-3 w-3" />
                   </div>
                   <div className="setting ht-setting absolute right-0 top-full mt-1 bg-white text-gray-700 shadow-lg rounded-sm w-40 z-50 hidden group-hover:block">
                     <ul className="ht-setting-list py-1">
-                      <li><Link href={ROUTES.DASHBOARD} className="block px-4 py-2 hover:bg-gray-100">My Account</Link></li>
-                      <li><Link href={ROUTES.CHECKOUT} className="block px-4 py-2 hover:bg-gray-100">Checkout</Link></li>
-                      <li><Link href={ROUTES.LOGIN} className="block px-4 py-2 hover:bg-gray-100">Sign In</Link></li>
+                      <li><Link href={ROUTES.DASHBOARD} className="block px-4 py-2 hover:bg-gray-100">{t.nav.myAccount}</Link></li>
+                      <li><Link href={ROUTES.CHECKOUT} className="block px-4 py-2 hover:bg-gray-100">{t.nav.checkout}</Link></li>
+                      <li><Link href={ROUTES.LOGIN} className="block px-4 py-2 hover:bg-gray-100">{t.nav.signIn}</Link></li>
                     </ul>
                   </div>
                 </li>
                 {/* Currency */}
                 <li className="relative group">
-                  <span className="currency-selector-wrapper text-gray-500">Currency :</span>
+                  <span className="currency-selector-wrapper text-gray-500">{t.header.currency} :</span>
                   <div className="ht-currency-trigger cursor-pointer inline-flex items-center gap-1 hover:text-yellow-500 ml-1">
                     <span>USD $</span>
                     <ChevronDown className="h-3 w-3" />
@@ -80,15 +83,23 @@ export function Header() {
                 </li>
                 {/* Language */}
                 <li className="relative group">
-                  <span className="language-selector-wrapper text-gray-500">Language :</span>
+                  <span className="language-selector-wrapper text-gray-500">{t.header.language} :</span>
                   <div className="ht-language-trigger cursor-pointer inline-flex items-center gap-1 hover:text-yellow-500 ml-1">
-                    <span>English</span>
+                    <span>{languages[lang].label}</span>
                     <ChevronDown className="h-3 w-3" />
                   </div>
                   <div className="language ht-language absolute right-0 top-full mt-1 bg-white text-gray-700 shadow-lg rounded-sm w-36 z-50 hidden group-hover:block">
                     <ul className="ht-setting-list py-1">
-                      <li className="active"><button className="flex items-center gap-2 w-full text-left px-4 py-2 hover:bg-gray-100 text-yellow-500">English</button></li>
-                      <li><button className="flex items-center gap-2 w-full text-left px-4 py-2 hover:bg-gray-100">Fran&ccedil;ais</button></li>
+                      {(Object.entries(languages) as [LanguageCode, typeof languages[LanguageCode]][]).map(([code, l]) => (
+                        <li key={code}>
+                          <button
+                            onClick={() => setLanguage(code)}
+                            className={`flex items-center gap-2 w-full text-left px-4 py-2 hover:bg-gray-100 ${lang === code ? 'text-yellow-500' : ''}`}
+                          >
+                            {l.flag} {l.label}
+                          </button>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </li>
@@ -130,14 +141,14 @@ export function Header() {
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     className="nice-select select-search-category bg-gray-50 text-gray-700 text-sm px-3 py-2.5 border-r border-gray-200 outline-none hidden md:block min-w-[100px]"
                   >
-                    <option value="0">All</option>
+                    <option value="0">{t.header.allCategories}</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
                     ))}
                   </select>
                   <input
                     type="text"
-                    placeholder="Enter your search key ..."
+                    placeholder={t.header.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="flex-1 px-4 py-2.5 text-sm outline-none text-gray-700"
@@ -154,7 +165,7 @@ export function Header() {
                       <Link href={ROUTES.WISHLIST} className="flex flex-col items-center text-gray-900 hover:text-gray-700 relative">
                         <Heart className="h-5 w-5" />
                         <span className="cart-item-count wishlist-item-count absolute -top-2 -right-2 bg-gray-900 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
-                        <span className="text-[10px] mt-2 hidden md:inline">Wishlist</span>
+                        <span className="text-[10px] mt-2 hidden md:inline">{t.header.wishlist}</span>
                       </Link>
                     </li>
                     {/* Mini Cart */}
@@ -172,7 +183,6 @@ export function Header() {
                         </span>
                       </div>
                       <span></span>
-                      {/* Mini Cart Dropdown - positioned at top of header */}
                       <div className="minicart fixed left-1/2 -translate-x-1/2 top-0 mt-14 bg-white shadow-xl z-[100] rounded-sm w-[320px] hidden group-hover:block">
                         {cartItems.length > 0 ? (
                           <>
@@ -203,19 +213,19 @@ export function Header() {
                               ))}
                             </ul>
                             <p className="minicart-total px-4 py-3 border-t border-gray-100 text-sm font-semibold text-gray-900 flex justify-between">
-                              SUBTOTAL: <span>{formatCurrency(cartTotal)}</span>
+                              {t.header.subtotal}: <span>{formatCurrency(cartTotal)}</span>
                             </p>
                             <div className="minicart-button p-4 pt-0 space-y-2">
                               <Link href={ROUTES.CART} className="li-button li-button-fullwidth li-button-dark block w-full text-center bg-gray-900 text-white py-2.5 text-sm font-semibold uppercase hover:bg-gray-800 transition-colors">
-                                <span>View Full Cart</span>
+                                <span>{t.header.viewFullCart}</span>
                               </Link>
                               <Link href={ROUTES.CHECKOUT} className="li-button li-button-fullwidth block w-full text-center bg-[#fed700] text-gray-900 py-2.5 text-sm font-semibold uppercase hover:bg-yellow-500 transition-colors">
-                                <span>Checkout</span>
+                                <span>{t.nav.checkout}</span>
                               </Link>
                             </div>
                           </>
                         ) : (
-                          <div className="p-6 text-center text-gray-500 text-sm">Your cart is empty</div>
+                          <div className="p-6 text-center text-gray-500 text-sm">{t.header.yourCartIsEmpty}</div>
                         )}
                       </div>
                     </li>
@@ -227,14 +237,14 @@ export function Header() {
                             <User className="h-5 w-5" />
                             <span className="text-[10px] mt-0.5">{user?.name?.split(' ')[0]}</span>
                           </Link>
-                          <button onClick={() => logout.mutate()} className="text-gray-900 hover:text-gray-700" title="Logout">
+                          <button onClick={() => logout.mutate()} className="text-gray-900 hover:text-gray-700" title={t.nav.signOut}>
                             <LogOut className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
                         <Link href={ROUTES.LOGIN} className="flex flex-col items-center text-gray-900 hover:text-gray-700">
                           <User className="h-5 w-5" />
-                          <span className="text-[10px] mt-0.5">Sign In</span>
+                          <span className="text-[10px] mt-0.5">{t.nav.signIn}</span>
                         </Link>
                       )}
                     </li>
@@ -253,13 +263,13 @@ export function Header() {
           <div className="hb-menu">
             <nav>
               <ul className="flex items-center">
-                <li><Link href="/" className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Home</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Shop</Link></li>
-                <li><Link href={ROUTES.BLOG} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Blog</Link></li>
-                <li><Link href={ROUTES.ABOUT} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">About Us</Link></li>
-                <li><Link href={ROUTES.CONTACT} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Contact</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Smartwatch</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">Accessories</Link></li>
+                <li><Link href="/" className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.home}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.shop}</Link></li>
+                <li><Link href={ROUTES.BLOG} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.blog}</Link></li>
+                <li><Link href={ROUTES.ABOUT} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.aboutUs}</Link></li>
+                <li><Link href={ROUTES.CONTACT} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.contact}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.smartwatch}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="px-4 py-3.5 text-sm text-gray-800 hover:text-white transition-colors inline-block border-r border-yellow-600/30 font-medium">{t.nav.accessories}</Link></li>
               </ul>
             </nav>
           </div>
@@ -277,7 +287,7 @@ export function Header() {
             <form onSubmit={handleSearch} className="flex flex-1 mx-4">
               <input
                 type="text"
-                placeholder="Search product..."
+                placeholder={t.header.searchProduct}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 px-3 py-2 text-sm outline-none rounded-l-sm border border-gray-300"
@@ -290,20 +300,20 @@ export function Header() {
           {isMobileMenuOpen && (
             <div className="mobile-menu bg-white shadow-lg rounded-sm mb-4 p-4 border border-gray-200">
               <ul className="space-y-2">
-                <li><Link href="/" className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Home</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Shop</Link></li>
-                <li><Link href={ROUTES.BLOG} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Blog</Link></li>
-                <li><Link href={ROUTES.ABOUT} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">About Us</Link></li>
-                <li><Link href={ROUTES.CONTACT} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Contact</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Smartwatch</Link></li>
-                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Accessories</Link></li>
+                <li><Link href="/" className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.home}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.shop}</Link></li>
+                <li><Link href={ROUTES.BLOG} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.blog}</Link></li>
+                <li><Link href={ROUTES.ABOUT} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.aboutUs}</Link></li>
+                <li><Link href={ROUTES.CONTACT} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.contact}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.smartwatch}</Link></li>
+                <li><Link href={ROUTES.PRODUCTS} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.accessories}</Link></li>
                 {isAuthenticated ? (
                   <>
-                    <li><Link href={ROUTES.DASHBOARD} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">My Account</Link></li>
-                    <li><button onClick={() => logout.mutate()} className="block w-full text-left py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Logout</button></li>
+                    <li><Link href={ROUTES.DASHBOARD} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.myAccount}</Link></li>
+                    <li><button onClick={() => logout.mutate()} className="block w-full text-left py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.signOut}</button></li>
                   </>
                 ) : (
-                  <li><Link href={ROUTES.LOGIN} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">Sign In</Link></li>
+                  <li><Link href={ROUTES.LOGIN} className="block py-2 text-sm text-gray-700 hover:text-yellow-500 border-b border-gray-100">{t.nav.signIn}</Link></li>
                 )}
               </ul>
             </div>

@@ -6,6 +6,7 @@ import { ROUTES } from '@/lib/constants';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { clientApi } from '@/lib/api';
+import { useTranslation } from '@/hooks/use-translation';
 
 const SOCIAL_LINKS = [
   { name: 'twitter', icon: '𝕏', href: 'https://twitter.com/' },
@@ -16,28 +17,8 @@ const SOCIAL_LINKS = [
   { name: 'instagram', icon: '◻', href: 'https://www.instagram.com/' },
 ];
 
-const BOTTOM_LINKS = [
-  { label: 'Online Shopping', href: ROUTES.PRODUCTS },
-  { label: 'Promotions', href: ROUTES.PRODUCTS },
-  { label: 'My Orders', href: ROUTES.DASHBOARD_ORDERS },
-  { label: 'Help', href: ROUTES.FAQ },
-  { label: 'Customer Service', href: ROUTES.CONTACT },
-  { label: 'Support', href: ROUTES.CONTACT },
-  { label: 'Most Populars', href: ROUTES.PRODUCTS },
-  { label: 'New Arrivals', href: ROUTES.PRODUCTS },
-  { label: 'Special Products', href: ROUTES.PRODUCTS },
-  { label: 'Manufacturers', href: ROUTES.PRODUCTS },
-  { label: 'Our Stores', href: ROUTES.CONTACT },
-  { label: 'Shipping', href: ROUTES.FAQ },
-  { label: 'Payments', href: ROUTES.FAQ },
-  { label: 'Warantee', href: ROUTES.FAQ },
-  { label: 'Refunds', href: ROUTES.FAQ },
-  { label: 'Checkout', href: ROUTES.CHECKOUT },
-  { label: 'Discount', href: ROUTES.PRODUCTS },
-  { label: 'Policy Shipping', href: ROUTES.FAQ },
-];
-
 export function Footer() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
 
@@ -47,10 +28,10 @@ export function Footer() {
     setSubscribing(true);
     try {
       await clientApi.post('newsletter/subscribe', { json: { email } }).json();
-      toast.success('Subscribed successfully!');
+      toast.success(t.footer.subscribedSuccess);
       setEmail('');
     } catch {
-      toast.error('Failed to subscribe');
+      toast.error(t.footer.subscribeFailed);
     } finally {
       setSubscribing(false);
     }
@@ -64,10 +45,10 @@ export function Footer() {
           <div className="footer-shipping py-12">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
-                { img: 'shipping-1.png', title: 'Free Delivery', desc: 'And free returns. See checkout for delivery dates.' },
-                { img: 'shipping-2.png', title: 'Safe Payment', desc: "Pay with the world's most popular and secure payment methods." },
-                { img: 'shipping-3.png', title: 'Shop with Confidence', desc: 'Our Buyer Protection covers your purchasefrom click to delivery.' },
-                { img: 'shipping-4.png', title: '24/7 Help Center', desc: 'Have a question? Call a Specialist or chat online.' },
+                { img: 'shipping-1.png', title: t.footer.freeDelivery, desc: t.footer.freeDeliveryDesc },
+                { img: 'shipping-2.png', title: t.footer.safePayment, desc: t.footer.safePaymentDesc },
+                { img: 'shipping-3.png', title: t.footer.shopWithConfidence, desc: t.footer.shopWithConfidenceDesc },
+                { img: 'shipping-4.png', title: t.footer.helpCenter, desc: t.footer.helpCenterDesc },
               ].map((item) => (
                 <div key={item.title} className="li-shipping-inner-box flex items-center gap-4">
                   <div className="shipping-icon flex-shrink-0">
@@ -109,16 +90,16 @@ export function Footer() {
                   />
                   <span className="text-2xl font-bold text-gray-800 mb-4 hidden">LIMUPA</span>
                   <p className="info text-sm leading-relaxed text-gray-500 max-w-md">
-                    We are a team of designers and developers that create high quality HTML Template &amp; Woocommerce, Shopify Theme.
+                    {t.footer.about}
                   </p>
                 </div>
                 <ul className="des space-y-3 text-sm mt-6">
                   <li className="text-gray-500">
-                    <span className="text-gray-800 text-xs font-semibold uppercase">Address: </span>
-                    6688 Princess Road, London, Greater London BAS 23JK, UK
+                    <span className="text-gray-800 text-xs font-semibold uppercase">{t.nav.aboutUs}: </span>
+                    {t.footer.address}
                   </li>
                   <li className="text-gray-500">
-                    <span className="text-gray-800 text-xs font-semibold uppercase">Phone: </span>
+                    <span className="text-gray-800 text-xs font-semibold uppercase">{t.footer.phone}: </span>
                     <a href="tel:+123123321345" className="text-gray-500 hover:text-yellow-500">(+123) 123 321 345</a>
                   </li>
                   <li className="text-gray-500">
@@ -131,12 +112,12 @@ export function Footer() {
               {/* Product Links */}
               <div className="md:col-span-1">
                 <div className="footer-block">
-                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">Product</h3>
+                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">{t.footer.product}</h3>
                   <ul className="space-y-1 text-sm">
-                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Prices drop</Link></li>
-                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">New products</Link></li>
-                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Best sales</Link></li>
-                    <li><Link href={ROUTES.CONTACT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Contact us</Link></li>
+                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.pricesDrop}</Link></li>
+                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.newProducts}</Link></li>
+                    <li><Link href={ROUTES.PRODUCTS} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.bestSales}</Link></li>
+                    <li><Link href={ROUTES.CONTACT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.contactUs}</Link></li>
                   </ul>
                 </div>
               </div>
@@ -144,12 +125,12 @@ export function Footer() {
               {/* Our Company Links */}
               <div className="md:col-span-1">
                 <div className="footer-block">
-                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">Our company</h3>
+                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">{t.footer.ourCompany}</h3>
                   <ul className="space-y-1 text-sm">
-                    <li><Link href={ROUTES.FAQ} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Delivery</Link></li>
-                    <li><Link href={ROUTES.FAQ} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Legal Notice</Link></li>
-                    <li><Link href={ROUTES.ABOUT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">About us</Link></li>
-                    <li><Link href={ROUTES.CONTACT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">Contact us</Link></li>
+                    <li><Link href={ROUTES.FAQ} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.delivery}</Link></li>
+                    <li><Link href={ROUTES.FAQ} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.legalNotice}</Link></li>
+                    <li><Link href={ROUTES.ABOUT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.aboutUs}</Link></li>
+                    <li><Link href={ROUTES.CONTACT} className="text-gray-500 hover:text-gray-800 hover:underline transition-all">{t.footer.contactUs}</Link></li>
                   </ul>
                 </div>
               </div>
@@ -157,7 +138,7 @@ export function Footer() {
               {/* Follow Us + Newsletter */}
               <div className="md:col-span-2 lg:col-span-2">
                 <div className="footer-block">
-                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">Follow Us</h3>
+                  <h3 className="footer-block-title text-gray-800 text-lg font-medium mb-4">{t.footer.followUs}</h3>
                   <ul className="social-link flex flex-wrap gap-2">
                     {SOCIAL_LINKS.map((social) => (
                       <li key={social.name}>
@@ -176,14 +157,14 @@ export function Footer() {
                 </div>
                 {/* Newsletter */}
                 <div className="footer-newsletter mt-6">
-                  <h4 className="text-gray-800 font-medium text-base mb-4">Sign up to newsletter</h4>
+                  <h4 className="text-gray-800 font-medium text-base mb-4">{t.footer.signUpToNewsletter}</h4>
                   <form
                     onSubmit={handleSubscribe}
                     className="footer-subscribe-form flex max-w-md"
                   >
                     <input
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder={t.footer.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -194,7 +175,7 @@ export function Footer() {
                       disabled={subscribing}
                       className="bg-[#fed700] text-gray-900 px-6 py-2.5 text-sm font-semibold uppercase hover:bg-yellow-500 transition-colors disabled:opacity-50"
                     >
-                      {subscribing ? '...' : 'Subscribe'}
+                      {subscribing ? t.footer.subscribing : t.footer.subscribe}
                     </button>
                   </form>
                 </div>
@@ -211,7 +192,26 @@ export function Footer() {
           {/* Footer Links */}
           <div className="footer-links mb-6">
             <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-500">
-              {BOTTOM_LINKS.map((link) => (
+              {[
+                { label: t.footer.onlineShopping, href: ROUTES.PRODUCTS },
+                { label: t.footer.promotions, href: ROUTES.PRODUCTS },
+                { label: t.footer.myOrders, href: ROUTES.DASHBOARD_ORDERS },
+                { label: t.footer.help, href: ROUTES.FAQ },
+                { label: t.footer.customerService, href: ROUTES.CONTACT },
+                { label: t.footer.support, href: ROUTES.CONTACT },
+                { label: t.footer.mostPopulars, href: ROUTES.PRODUCTS },
+                { label: t.footer.newArrivals, href: ROUTES.PRODUCTS },
+                { label: t.footer.specialProducts, href: ROUTES.PRODUCTS },
+                { label: t.footer.manufacturers, href: ROUTES.PRODUCTS },
+                { label: t.footer.ourStores, href: ROUTES.CONTACT },
+                { label: t.footer.shipping, href: ROUTES.FAQ },
+                { label: t.footer.payments, href: ROUTES.FAQ },
+                { label: t.footer.warantee, href: ROUTES.FAQ },
+                { label: t.footer.refunds, href: ROUTES.FAQ },
+                { label: t.nav.checkout, href: ROUTES.CHECKOUT },
+                { label: t.footer.discount, href: ROUTES.PRODUCTS },
+                { label: t.footer.policyShipping, href: ROUTES.FAQ },
+              ].map((link) => (
                 <li key={link.label}>
                   <Link href={link.href} className="hover:text-gray-800 transition-colors whitespace-nowrap">{link.label}</Link>
                 </li>

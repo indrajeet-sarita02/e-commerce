@@ -11,8 +11,10 @@ import { ShoppingCart, Heart, Share2, Minus, Plus } from 'lucide-react';
 import { formatCurrency, formatDiscount, getImageUrl } from '@/lib/utils';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function ProductDetailPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const slug = params.slug as string;
   const { data: productData, isLoading } = useProductBySlug(slug);
@@ -38,7 +40,7 @@ export default function ProductDetailPage() {
       <div className="bg-gray-100 py-3">
         <div className="container mx-auto px-4">
           <Breadcrumb items={[
-            { label: 'Home', href: '/' },
+            { label: t.cart.home, href: '/' },
             { label: 'Products', href: '/products' },
             { label: product.name },
           ]} />
@@ -163,11 +165,23 @@ export default function ProductDetailPage() {
                 </button>
               </div>
               <button
-                onClick={() => addToCart.mutate({ productId: product.id, variantId: selectedVariant, quantity })}
+                onClick={() => addToCart.mutate({
+                  productId: product.id,
+                  variantId: selectedVariant,
+                  quantity,
+                  product: {
+                    id: product.id,
+                    name: product.name,
+                    slug: product.slug,
+                    price: product.price,
+                    images: product.images,
+                    inventory: product.inventory,
+                  },
+                })}
                 disabled={addToCart.isPending}
                 className="flex-1 bg-yellow-400 text-gray-900 font-semibold py-3 px-6 text-sm uppercase hover:bg-gray-900 hover:text-white transition-colors disabled:opacity-50"
               >
-                <ShoppingCart className="inline h-4 w-4 mr-2" /> Add to Cart
+                <ShoppingCart className="inline h-4 w-4 mr-2" /> {t.product.addToCart}
               </button>
             </div>
 
@@ -203,7 +217,7 @@ export default function ProductDetailPage() {
             <div className="text-sm text-gray-500 mt-4 space-y-1">
               <p>SKU: <span className="text-gray-700">{product.sku}</span></p>
               {product.category && (
-                <p>Category: <Link href={`/categories/${product.category.slug}`} className="text-yellow-500 hover:underline">{product.category.name}</Link></p>
+                <p>{t.product.category}: <Link href={`/categories/${product.category.slug}`} className="text-yellow-500 hover:underline">{product.category.name}</Link></p>
               )}
             </div>
           </div>
@@ -216,10 +230,10 @@ export default function ProductDetailPage() {
           <div className="bg-white border border-gray-200">
             <div className="border-b border-gray-200">
               <ul className="flex">
-                {['Description', 'Reviews'].map((tab) => (
+                {[t.product.description, t.product.reviews].map((tab) => (
                   <li key={tab}>
                     <button className={`px-8 py-4 text-sm font-semibold uppercase transition-colors ${
-                      tab === 'Description' ? 'text-yellow-500 border-b-2 border-yellow-500' : 'text-gray-600 hover:text-yellow-500'
+                      tab === t.product.description ? 'text-yellow-500 border-b-2 border-yellow-500' : 'text-gray-600 hover:text-yellow-500'
                     }`}>
                       {tab}
                     </button>
@@ -239,7 +253,7 @@ export default function ProductDetailPage() {
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <div className="container mx-auto px-4 py-10">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">Related Products</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-6">{t.product.relatedProducts}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {relatedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
